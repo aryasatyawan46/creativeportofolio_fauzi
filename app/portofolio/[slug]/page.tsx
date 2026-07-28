@@ -10,6 +10,7 @@ interface MediaItem {
   type: "image" | "video";
 }
 
+// 1. DAFTAR FILE EKSPLISIT ANTINRML
 const antinrmlMediaList: MediaItem[] = [
   { id: 1, src: "/Foto/ANTINRML/1.jpeg", type: "image" },
   { id: 2, src: "/Foto/ANTINRML/2.mp4", type: "video" },
@@ -37,6 +38,7 @@ const antinrmlMediaList: MediaItem[] = [
   { id: 24, src: "/Foto/ANTINRML/24.jpeg", type: "image" },
 ];
 
+// 2. GENERATOR OTOMATIS UNTUK EVENT FOTO (DEFAULT .jpg)
 function generateSequentialMedia(folderName: string, total: number, ext: string = "jpg"): MediaItem[] {
   const items: MediaItem[] = [];
   for (let i = 1; i <= total; i++) {
@@ -74,16 +76,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const imageRef = useRef<HTMLImageElement>(null);
-
-  // Switch otomatis jika file aslinya ternyata .jpeg atau sebaliknya
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    const target = e.currentTarget;
-    if (target.src.endsWith(".jpg")) {
-      target.src = target.src.replace(/\.jpg$/, ".jpeg");
-    } else if (target.src.endsWith(".jpeg")) {
-      target.src = target.src.replace(/\.jpeg$/, ".jpg");
-    }
-  };
 
   const openLightbox = (index: number) => {
     setPhotoIndex(index);
@@ -175,7 +167,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             clipPath: "polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px)"
           }}
         >
-          {/* MASONRY GRID DENGAN RASIO ASLI */}
+          {/* MASONRY GRID RASIO NATIVE */}
           <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
             {daftarMedia.map((media, index) => (
               <div
@@ -188,7 +180,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                     src={media.src}
                     alt={`${judulEvent} - ${media.id}`}
                     loading="lazy"
-                    onError={handleImageError}
                     className="w-full h-auto object-cover block group-hover:opacity-90 transition-opacity"
                   />
                 ) : (
@@ -251,7 +242,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                 src={currentMedia.src}
                 alt="Preview"
                 onClick={handleImageClick}
-                onError={handleImageError}
                 style={{
                   transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                   transform: isZoomed ? "scale(1.75)" : "scale(1)",
