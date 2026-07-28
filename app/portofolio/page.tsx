@@ -3,9 +3,7 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 
-// FUNGSI HELPER UNTUK MENGAMBIL THUMBNAIL YOUTUBE
 function getYoutubeThumbnail(url: string) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
   const match = url.match(regExp);
@@ -15,7 +13,6 @@ function getYoutubeThumbnail(url: string) {
   return null;
 }
 
-// --- DATA KARYA PORTOFOLIO ---
 const dataKarya = [
   // ==================== KATEGORI PHOTO ====================
   { 
@@ -46,7 +43,7 @@ const dataKarya = [
     kategori: "Music", 
     tipe: "Concert Event", 
     slug: "voitsfest", 
-    cover: "/Foto/VOITSFEST/0.jpg" 
+    cover: "/Foto/VOITSFEST/0.jpeg" // Coba pakai .jpeg
   },
 
   // ==================== KATEGORI VIDEO: SHORT MOVIE ====================
@@ -188,15 +185,13 @@ export default function PortofolioPage() {
     }
   };
 
-  // Helper jika ada error ekstensi pada gambar lokal/external
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>, src: string) => {
+  // Switch otomatis antar .jpg <-> .jpeg jika salah satu gagal load
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const target = e.currentTarget;
-    if (src.endsWith(".jpg")) {
-      target.src = src.replace(/\.jpg$/, ".jpeg");
-    } else if (src.endsWith(".jpeg")) {
-      target.src = src.replace(/\.jpeg$/, ".jpg");
-    } else if (src.includes("hqdefault.jpg")) {
-      target.src = src.replace("hqdefault.jpg", "mqdefault.jpg");
+    if (target.src.endsWith(".jpg")) {
+      target.src = target.src.replace(/\.jpg$/, ".jpeg");
+    } else if (target.src.endsWith(".jpeg")) {
+      target.src = target.src.replace(/\.jpeg$/, ".jpg");
     }
   };
 
@@ -206,13 +201,11 @@ export default function PortofolioPage() {
       
       <div className="flex flex-1 max-w-7xl mx-auto w-full border-t border-[#54ACBF]/20">
         
-        {/* --- SIDEBAR --- */}
+        {/* SIDEBAR */}
         <aside className="w-64 p-6 border-r border-[#54ACBF]/20 hidden md:block">
           <h2 className="text-sm font-bold mb-6 text-[#A7EBF2] uppercase tracking-widest">Project Categories</h2>
           
           <div className="flex flex-col gap-6 text-sm tracking-wider">
-            
-            {/* GRUP PHOTO */}
             <div>
               <div 
                 onClick={() => setIsFotoBuka(!isFotoBuka)}
@@ -235,7 +228,6 @@ export default function PortofolioPage() {
               )}
             </div>
             
-            {/* GRUP VIDEO */}
             <div>
               <div 
                 onClick={() => setIsVideoBuka(!isVideoBuka)}
@@ -273,11 +265,10 @@ export default function PortofolioPage() {
                 </div>
               )}
             </div>
-
           </div>
         </aside>
 
-        {/* --- KONTEN GALERI --- */}
+        {/* KONTEN GALERI */}
         <section className="flex-1 p-6 lg:p-10">
           <h1 className="text-xl font-bold mb-10 tracking-widest uppercase">
             Collection <span className="text-[#A7EBF2]">/ {kategoriAktif}</span>
@@ -294,23 +285,18 @@ export default function PortofolioPage() {
                   <div 
                     className="w-full aspect-[16/9] bg-[#023859]/60 relative transition-all duration-500 group-hover:-translate-y-2 overflow-hidden border border-[#54ACBF]/30 rounded-xl shadow-lg group-hover:border-[#A7EBF2]"
                   >
-                    {/* BADGE FOTO / VIDEO */}
                     <div className="absolute top-3 right-3 text-[10px] font-bold text-white tracking-widest uppercase z-30 bg-[#011C40]/80 px-2.5 py-1 rounded border border-[#54ACBF]/40 backdrop-blur-md">
                       {karya.jenis === "Video" ? "▶ Video" : "■ Photo"}
                     </div>
 
-                    {/* FOTO COVER / THUMBNAIL OPTIMIZED */}
                     {karya.cover ? (
                       <>
-                        <Image 
+                        <img 
                           src={karya.cover} 
-                          alt={karya.judul}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          quality={75}
+                          alt={karya.judul} 
                           loading="lazy"
-                          onError={(e) => handleImageError(e, karya.cover)}
-                          className="object-cover object-center absolute inset-0 z-10 group-hover:scale-105 transition-transform duration-500"
+                          onError={handleImageError}
+                          className="w-full h-full object-cover object-center absolute inset-0 z-10 group-hover:scale-105 transition-transform duration-500"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#011C40] via-[#011C40]/70 to-transparent z-20 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                           <h3 className="font-extrabold text-sm sm:text-base tracking-wider uppercase text-white drop-shadow-md leading-tight transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
@@ -327,7 +313,6 @@ export default function PortofolioPage() {
                         </div>
                       </>
                     ) : (
-                      /* TYPOGRAPHY CARD */
                       <div className="w-full h-full p-5 flex flex-col justify-between z-10 bg-gradient-to-br from-[#023859] via-[#011C40] to-[#011C40]">
                         <div>
                           <p className="text-[9px] font-mono tracking-widest uppercase text-[#A7EBF2]">

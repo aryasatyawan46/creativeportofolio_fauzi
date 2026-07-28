@@ -3,7 +3,6 @@
 import { useState, useEffect, use, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
-import Image from "next/image";
 
 interface MediaItem {
   id: number;
@@ -11,7 +10,6 @@ interface MediaItem {
   type: "image" | "video";
 }
 
-// 1. DAFTAR FILE EKSPLISIT ANTINRML
 const antinrmlMediaList: MediaItem[] = [
   { id: 1, src: "/Foto/ANTINRML/1.jpeg", type: "image" },
   { id: 2, src: "/Foto/ANTINRML/2.mp4", type: "video" },
@@ -39,7 +37,6 @@ const antinrmlMediaList: MediaItem[] = [
   { id: 24, src: "/Foto/ANTINRML/24.jpeg", type: "image" },
 ];
 
-// 2. GENERATOR OTOMATIS BERURUTAN UNTUK EVENT FOTO SAJA
 function generateSequentialMedia(folderName: string, total: number, ext: string = "jpg"): MediaItem[] {
   const items: MediaItem[] = [];
   for (let i = 1; i <= total; i++) {
@@ -59,7 +56,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
   let daftarMedia: MediaItem[] = [];
   let judulEvent = "";
 
-  // PENENTUAN DAFTAR MEDIA & JUDUL BASED ON SLUG
   if (slug === "antinrml") {
     daftarMedia = antinrmlMediaList;
     judulEvent = "ANTINRML";
@@ -74,19 +70,18 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
     daftarMedia = generateSequentialMedia(judulEvent, 12, "jpg");
   }
 
-  // --- STATE LIGHTBOX PREVIEW & ZOOM ---
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const imageRef = useRef<HTMLImageElement>(null);
 
-  // Helper tukar .jpg <-> .jpeg otomatis saat gambar gagal di-load
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>, src: string) => {
+  // Switch otomatis jika file aslinya ternyata .jpeg atau sebaliknya
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const target = e.currentTarget;
-    if (src.endsWith(".jpg")) {
-      target.src = src.replace(/\.jpg$/, ".jpeg");
-    } else if (src.endsWith(".jpeg")) {
-      target.src = src.replace(/\.jpeg$/, ".jpg");
+    if (target.src.endsWith(".jpg")) {
+      target.src = target.src.replace(/\.jpg$/, ".jpeg");
+    } else if (target.src.endsWith(".jpeg")) {
+      target.src = target.src.replace(/\.jpeg$/, ".jpg");
     }
   };
 
@@ -160,7 +155,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
 
       <div className="flex-1 max-w-7xl mx-auto w-full p-6 lg:p-10">
         
-        {/* TOMBOL BACK */}
         <Link
           href="/portofolio"
           className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#A7EBF2] bg-[#023859]/60 border border-[#54ACBF]/30 px-4 py-2 rounded-full hover:bg-[#A7EBF2] hover:text-[#011C40] transition-all shadow-md hover:scale-105 mb-8"
@@ -168,7 +162,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
           <span>←</span> Back to Portfolio
         </Link>
 
-        {/* JUDUL EVENT */}
         <h1 className="text-3xl md:text-5xl font-black mb-2 tracking-wider uppercase text-white">
           {judulEvent}
         </h1>
@@ -176,14 +169,13 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
           Displaying visual archive collection for {judulEvent}.
         </p>
 
-        {/* WADAH GALERI */}
         <div 
           className="bg-[#023859]/40 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-[#54ACBF]/30 shadow-[0_0_35px_rgba(84,172,191,0.15)]"
           style={{
             clipPath: "polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px)"
           }}
         >
-          {/* MASONRY GRID */}
+          {/* MASONRY GRID DENGAN RASIO ASLI */}
           <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
             {daftarMedia.map((media, index) => (
               <div
@@ -192,18 +184,13 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                 className="break-inside-avoid overflow-hidden rounded-xl border border-[#54ACBF]/20 transition-all duration-300 hover:border-[#A7EBF2] hover:scale-[1.01] cursor-pointer group bg-[#011C40] relative"
               >
                 {media.type === "image" ? (
-                  <div className="relative w-full aspect-[4/5]">
-                    <Image
-                      src={media.src}
-                      alt={`${judulEvent} - ${media.id}`}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
-                      quality={75}
-                      loading="lazy"
-                      onError={(e) => handleImageError(e, media.src)}
-                      className="object-cover block group-hover:opacity-90 transition-opacity"
-                    />
-                  </div>
+                  <img
+                    src={media.src}
+                    alt={`${judulEvent} - ${media.id}`}
+                    loading="lazy"
+                    onError={handleImageError}
+                    className="w-full h-auto object-cover block group-hover:opacity-90 transition-opacity"
+                  />
                 ) : (
                   <div className="relative">
                     <video
@@ -212,7 +199,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                       loop
                       muted
                       playsInline
-                      preload="metadata"
                       className="w-full h-auto object-cover block group-hover:opacity-90 transition-opacity"
                     />
                     <div className="absolute top-2 right-2 bg-black/60 text-[#A7EBF2] text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded backdrop-blur-md border border-white/10">
@@ -226,7 +212,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
         </div>
       </div>
 
-      {/* --- LIGHTBOX PREVIEW --- */}
+      {/* LIGHTBOX PREVIEW */}
       {photoIndex !== null && currentMedia && (
         <div
           onClick={closeLightbox}
@@ -234,7 +220,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             isZoomed ? "overflow-y-auto" : "overflow-hidden"
           }`}
         >
-          {/* TOMBOL CLOSE */}
           <button
             onClick={closeLightbox}
             className="fixed top-5 right-5 w-10 h-10 rounded-full bg-[#023859] border border-[#54ACBF]/40 hover:bg-[#A7EBF2] hover:text-[#011C40] text-white font-bold flex items-center justify-center transition-all text-lg z-50 shadow-lg"
@@ -242,12 +227,10 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             ✕
           </button>
 
-          {/* INDIKATOR NOMOR */}
           <div className="fixed top-6 left-6 text-[#A7EBF2] text-xs tracking-widest font-mono z-50 bg-[#023859]/80 px-3 py-1 rounded-full border border-[#54ACBF]/30">
             {photoIndex + 1} / {daftarMedia.length} {currentMedia.type === "video" && "(MP4)"}
           </div>
 
-          {/* TOMBOL PREVIOUS */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -258,7 +241,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             &#10094;
           </button>
 
-          {/* CONTAINER PREVIEW */}
           <div 
             className="w-full min-h-full flex items-center justify-center p-6 my-auto"
             onClick={(e) => e.stopPropagation()}
@@ -269,7 +251,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                 src={currentMedia.src}
                 alt="Preview"
                 onClick={handleImageClick}
-                onError={(e) => handleImageError(e, currentMedia.src)}
+                onError={handleImageError}
                 style={{
                   transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                   transform: isZoomed ? "scale(1.75)" : "scale(1)",
@@ -289,7 +271,6 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             )}
           </div>
 
-          {/* TOMBOL NEXT */}
           <button
             onClick={(e) => {
               e.stopPropagation();
