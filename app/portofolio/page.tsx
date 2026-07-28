@@ -43,7 +43,7 @@ const dataKarya = [
     kategori: "Music", 
     tipe: "Concert Event", 
     slug: "voitsfest", 
-    cover: "/Foto/VOITSFEST/0.jpeg" // Coba pakai .jpeg
+    cover: "/Foto/VOITSFEST/0.jpg" // Coba pakai .jpeg
   },
 
   // ==================== KATEGORI VIDEO: SHORT MOVIE ====================
