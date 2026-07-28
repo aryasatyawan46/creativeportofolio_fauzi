@@ -3,6 +3,7 @@
 import { useState, useEffect, use, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
+import Image from "next/image";
 
 interface MediaItem {
   id: number;
@@ -10,7 +11,7 @@ interface MediaItem {
   type: "image" | "video";
 }
 
-// 1. DAFTAR FILE EKSPLISIT ANTINRML (URUT SESUAI NOMOR FILE 1-24 IN-ORDER)
+// 1. DAFTAR FILE EKSPLISIT ANTINRML
 const antinrmlMediaList: MediaItem[] = [
   { id: 1, src: "/Foto/ANTINRML/1.jpeg", type: "image" },
   { id: 2, src: "/Foto/ANTINRML/2.mp4", type: "video" },
@@ -78,6 +79,16 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
   const [isZoomed, setIsZoomed] = useState<boolean>(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const imageRef = useRef<HTMLImageElement>(null);
+
+  // Helper tukar .jpg <-> .jpeg otomatis saat gambar gagal di-load
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>, src: string) => {
+    const target = e.currentTarget;
+    if (src.endsWith(".jpg")) {
+      target.src = src.replace(/\.jpg$/, ".jpeg");
+    } else if (src.endsWith(".jpeg")) {
+      target.src = src.replace(/\.jpeg$/, ".jpg");
+    }
+  };
 
   const openLightbox = (index: number) => {
     setPhotoIndex(index);
@@ -181,11 +192,18 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                 className="break-inside-avoid overflow-hidden rounded-xl border border-[#54ACBF]/20 transition-all duration-300 hover:border-[#A7EBF2] hover:scale-[1.01] cursor-pointer group bg-[#011C40] relative"
               >
                 {media.type === "image" ? (
-                  <img
-                    src={media.src}
-                    alt={`${judulEvent} - ${media.id}`}
-                    className="w-full h-auto object-cover block group-hover:opacity-90 transition-opacity"
-                  />
+                  <div className="relative w-full aspect-[4/5]">
+                    <Image
+                      src={media.src}
+                      alt={`${judulEvent} - ${media.id}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
+                      quality={75}
+                      loading="lazy"
+                      onError={(e) => handleImageError(e, media.src)}
+                      className="object-cover block group-hover:opacity-90 transition-opacity"
+                    />
+                  </div>
                 ) : (
                   <div className="relative">
                     <video
@@ -194,6 +212,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                       loop
                       muted
                       playsInline
+                      preload="metadata"
                       className="w-full h-auto object-cover block group-hover:opacity-90 transition-opacity"
                     />
                     <div className="absolute top-2 right-2 bg-black/60 text-[#A7EBF2] text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded backdrop-blur-md border border-white/10">
@@ -223,7 +242,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
             ✕
           </button>
 
-          {/* INDIKATOR NOMOR PRESISI */}
+          {/* INDIKATOR NOMOR */}
           <div className="fixed top-6 left-6 text-[#A7EBF2] text-xs tracking-widest font-mono z-50 bg-[#023859]/80 px-3 py-1 rounded-full border border-[#54ACBF]/30">
             {photoIndex + 1} / {daftarMedia.length} {currentMedia.type === "video" && "(MP4)"}
           </div>
@@ -250,6 +269,7 @@ export default function DetailPortofolio({ params }: { params: Promise<{ slug: s
                 src={currentMedia.src}
                 alt="Preview"
                 onClick={handleImageClick}
+                onError={(e) => handleImageError(e, currentMedia.src)}
                 style={{
                   transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                   transform: isZoomed ? "scale(1.75)" : "scale(1)",

@@ -9,7 +9,7 @@ export default function ContactPage() {
       name: "WhatsApp",
       handle: "085706013518",
       link: "https://wa.me/6285706013518",
-      logo: "/Software/WhatsApp.png",
+      logo: "/Software/whatsapp.png",
     },
     {
       name: "Email",

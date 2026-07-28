@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 // FUNGSI HELPER UNTUK MENGAMBIL THUMBNAIL YOUTUBE
 function getYoutubeThumbnail(url: string) {
@@ -14,7 +15,7 @@ function getYoutubeThumbnail(url: string) {
   return null;
 }
 
-// --- DATA KARYA PORTOFOLIO (DIURUTKAN DARI TAHUN TERBARU) ---
+// --- DATA KARYA PORTOFOLIO ---
 const dataKarya = [
   // ==================== KATEGORI PHOTO ====================
   { 
@@ -187,6 +188,18 @@ export default function PortofolioPage() {
     }
   };
 
+  // Helper jika ada error ekstensi pada gambar lokal/external
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>, src: string) => {
+    const target = e.currentTarget;
+    if (src.endsWith(".jpg")) {
+      target.src = src.replace(/\.jpg$/, ".jpeg");
+    } else if (src.endsWith(".jpeg")) {
+      target.src = src.replace(/\.jpeg$/, ".jpg");
+    } else if (src.includes("hqdefault.jpg")) {
+      target.src = src.replace("hqdefault.jpg", "mqdefault.jpg");
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#011C40] text-white flex flex-col font-sans pt-24 select-none">
       <Navbar />
@@ -286,19 +299,23 @@ export default function PortofolioPage() {
                       {karya.jenis === "Video" ? "▶ Video" : "■ Photo"}
                     </div>
 
-                    {/* JIKA ADA FOTO COVER / THUMBNAIL (PHOTO & SHORT MOVIE) */}
+                    {/* FOTO COVER / THUMBNAIL OPTIMIZED */}
                     {karya.cover ? (
                       <>
-                        <img 
+                        <Image 
                           src={karya.cover} 
-                          alt={karya.judul} 
-                          className="w-full h-full object-cover object-center absolute inset-0 z-10 group-hover:scale-105 transition-transform duration-500"
+                          alt={karya.judul}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          quality={75}
+                          loading="lazy"
+                          onError={(e) => handleImageError(e, karya.cover)}
+                          className="object-cover object-center absolute inset-0 z-10 group-hover:scale-105 transition-transform duration-500"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#011C40] via-[#011C40]/70 to-transparent z-20 flex flex-col justify-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                           <h3 className="font-extrabold text-sm sm:text-base tracking-wider uppercase text-white drop-shadow-md leading-tight transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                             {karya.judul}
                           </h3>
-                          {/* ROLE HANYA MUNCUL JIKA KARYA MEMILIKI PROPERTI ROLE */}
                           {karya.role && (
                             <p className="text-[10px] font-mono tracking-wider text-[#A7EBF2] font-semibold mt-1 uppercase transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                               Role: {karya.role}
@@ -310,7 +327,7 @@ export default function PortofolioPage() {
                         </div>
                       </>
                     ) : (
-                      /* TYPOGRAPHY CARD (OLIMPIADE & CONTENT CREATOR) */
+                      /* TYPOGRAPHY CARD */
                       <div className="w-full h-full p-5 flex flex-col justify-between z-10 bg-gradient-to-br from-[#023859] via-[#011C40] to-[#011C40]">
                         <div>
                           <p className="text-[9px] font-mono tracking-widest uppercase text-[#A7EBF2]">
